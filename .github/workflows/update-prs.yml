@@ -20,6 +20,7 @@ jobs:
         run: |
           cat > /tmp/update.py << 'EOF'
           import json, os, re, subprocess
+          from urllib.parse import quote_plus, unquote_plus
 
           USER = "MuhammedNihaalP"
           # Nicer names for projects (key in lowercase)
@@ -32,6 +33,9 @@ jobs:
               "open": ("Open", 64, "#238636",
                   "M1.5 3.25a2.25 2.25 0 1 1 3 2.122v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.25 2.25 0 0 1 1.5 3.25Zm5.677-.177L9.573.677A.25.25 0 0 1 10 .854V2.5h1A2.5 2.5 0 0 1 13.5 5v5.628a2.251 2.251 0 1 1-1.5 0V5a1 1 0 0 0-1-1h-1v1.646a.25.25 0 0 1-.427.177L7.177 3.427a.25.25 0 0 1 0-.354ZM3.75 2.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm0 9.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm8.25.75a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0Z"),
           }
+
+          # One line of numbers per project, for the typing animation
+          TYPED = {}
 
           def api(path, *fields):
               cmd = ["gh", "api", "-X", "GET", path]
@@ -81,6 +85,10 @@ jobs:
               if extra:
                   count += f" ({', '.join(extra)})"
 
+              short = repo.split("/")[1]
+              project = NAMES.get(short.lower(), short).split(" (")[0]
+              TYPED[repo] = f"{project}: +{added:,} −{deleted:,}, {count}"
+
               parts = [(f"+{added:,}", "#2da44e"), (f"−{deleted:,}", "#e5534b"), (count, "#848d97")]
               text = " ".join(t for t, _ in parts)
               width = round(len(text) * 7.2)
@@ -117,9 +125,15 @@ jobs:
                   lines.append("- " + "<br>\n  ".join(rows))
               return "\n".join(lines)
 
+          def typing(match):
+              """Keep your own lines, swap the old number lines for new ones."""
+              old = re.compile(r".+: \+[\d,]+ −[\d,]+, [\d,]+ files?( \(.*\))?")
+              mine = [s for s in match[2].split(";") if not old.fullmatch(unquote_plus(s))]
+              new = [quote_plus(TYPED[repo]) for repo in sorted(TYPED)]
+              return match[1] + ";".join(mine + new)
+
           def button(label, content):
-              # Same name on both: opening one closes the other
-              return (f'<details name="prs">\n<summary><kbd><b>&nbsp;{label}&nbsp;</b></kbd></summary>\n\n'
+              return (f'<details>\n<summary><kbd><b>&nbsp;{label}&nbsp;</b></kbd></summary>\n\n'
                       f"{content}\n\n</details>")
 
           os.makedirs("assets", exist_ok=True)
@@ -136,6 +150,7 @@ jobs:
               r"(<!-- PRS:START -->).*?(<!-- PRS:END -->)",
               lambda m: f"{m[1]}\n{block}\n{m[2]}",
               text, flags=re.S)
+          text = re.sub(r'(readme-typing-svg[^"]*?[?&]lines=)([^"&]*)', typing, text)
           open("README.md", "w", encoding="utf-8").write(text)
           EOF
           python3 /tmp/update.py
