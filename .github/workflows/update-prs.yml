@@ -19,24 +19,83 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat > /tmp/update.py << 'EOF'
-          import json, re, subprocess
+          import json, os, re, subprocess
 
           USER = "MuhammedNihaalP"
           # Nicer names for projects (key in lowercase)
           NAMES = {"photocraft": "PhotoCraft (Rust, egui)"}
 
+          # Badge label, width, colour and icon (GitHub Octicons, MIT license)
+          BADGES = {
+              "merged": ("Merged", 74, "#8250df",
+                  "M5.45 5.154A4.25 4.25 0 0 0 9.25 7.5h1.378a2.251 2.251 0 1 1 0 1.5H9.25A5.734 5.734 0 0 1 5 7.123v3.505a2.25 2.25 0 1 1-1.5 0V5.372a2.25 2.25 0 1 1 1.95-.218ZM4.25 13.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm8.5-4.5a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5ZM5 3.25a.75.75 0 1 0 0 .005V3.25Z"),
+              "open": ("Open", 64, "#238636",
+                  "M1.5 3.25a2.25 2.25 0 1 1 3 2.122v5.256a2.251 2.251 0 1 1-1.5 0V5.372A2.25 2.25 0 0 1 1.5 3.25Zm5.677-.177L9.573.677A.25.25 0 0 1 10 .854V2.5h1A2.5 2.5 0 0 1 13.5 5v5.628a2.251 2.251 0 1 1-1.5 0V5a1 1 0 0 0-1-1h-1v1.646a.25.25 0 0 1-.427.177L7.177 3.427a.25.25 0 0 1 0-.354ZM3.75 2.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm0 9.5a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5Zm8.25.75a.75.75 0 1 0 1.5 0 .75.75 0 0 0-1.5 0Z"),
+          }
+
+          def api(path, *fields):
+              cmd = ["gh", "api", "-X", "GET", path]
+              for field in fields:
+                  cmd += ["-f", field]
+              return json.loads(subprocess.check_output(cmd))
+
           def search(state):
-              q = f"author:{USER} type:pr is:public -user:{USER} {state}"
-              out = subprocess.check_output([
-                  "gh", "api", "-X", "GET", "search/issues",
-                  "-f", f"q={q}", "-f", "per_page=100"])
-              return json.loads(out)["items"]
+              q = f"author:{USER} type:pr is:public -user:{USER} is:{state}"
+              return api("search/issues", f"q={q}", "per_page=100")["items"]
+
+          def save_svg(name, width, body):
+              with open(f"assets/{name}.svg", "w", encoding="utf-8") as f:
+                  f.write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="20">{body}</svg>\n')
+
+          def make_badges():
+              for state, (label, width, color, icon) in BADGES.items():
+                  save_svg(state, width,
+                      f'<rect width="{width}" height="20" rx="10" fill="{color}"/>'
+                      f'<path transform="translate(9 4) scale(.75)" fill="#fff" d="{icon}"/>'
+                      f'<text x="25" y="14" fill="#fff" textLength="{width - 34}" '
+                      f'font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="12" font-weight="600">{label}</text>')
+
+          def stats(repo, prs):
+              """Make an image with the lines and files changed by these PRs."""
+              added = deleted = 0
+              files, new, removed = set(), set(), set()
+              for pr in prs:
+                  path = pr["pull_request"]["url"].removeprefix("https://api.github.com/")
+                  page = 1
+                  while True:
+                      batch = api(f"{path}/files", "per_page=100", f"page={page}")
+                      for f in batch:
+                          added += f["additions"]
+                          deleted += f["deletions"]
+                          files.add(f["filename"])
+                          if f["status"] == "added":
+                              new.add(f["filename"])
+                          if f["status"] == "removed":
+                              removed.add(f["filename"])
+                      if len(batch) < 100:
+                          break
+                      page += 1
+
+              count = f"{len(files)} file" + ("" if len(files) == 1 else "s")
+              extra = [f"{len(s)} {word}" for s, word in ((new, "new"), (removed, "removed")) if s]
+              if extra:
+                  count += f" ({', '.join(extra)})"
+
+              parts = [(f"+{added:,}", "#2da44e"), (f"−{deleted:,}", "#e5534b"), (count, "#848d97")]
+              text = " ".join(t for t, _ in parts)
+              width = round(len(text) * 7.2)
+              spans = " ".join(f'<tspan fill="{color}">{t}</tspan>' for t, color in parts)
+              name = "stats-" + repo.replace("/", "-").lower()
+              save_svg(name, width,
+                  f'<text x="0" y="14" textLength="{width}" font-family="ui-monospace,Consolas,monospace" '
+                  f'font-size="12" font-weight="600">{spans}</text>')
+              return f'<img src="assets/{name}.svg" height="20" align="absmiddle" alt="{text}">'
 
           def link(pr):
-              title = pr["title"].replace("[", "(").replace("]", ")")
+              title = pr["title"].replace("[", "(").replace("]", ")").replace("<", "&lt;")
               return f"[{title}]({pr['html_url']})"
 
-          def section(prs):
+          def section(prs, state):
               groups = {}
               for pr in prs:
                   repo = pr["repository_url"].split("/repos/")[1]
@@ -46,21 +105,31 @@ jobs:
                   short = repo.split("/")[1]
                   name = NAMES.get(short.lower(), short)
                   head = f"**[{name}](https://github.com/{repo})**"
-                  if len(items) == 1:
-                      lines.append(f"- {head}: {link(items[0])}")
-                  else:
-                      lines.append(f"- {head} ({len(items)} PRs)")
-                      lines += [f"  - {link(p)}" for p in items]
+                  if len(items) > 1:
+                      head += f" ({len(items)} PRs)"
+                  if state == "merged":  # line counts for merged work only
+                      head += " | " + stats(repo, items)
+                  rows = [head]
+                  for pr in items:
+                      badge = (f'<a href="{pr["html_url"]}"><img src="assets/{state}.svg" '
+                               f'height="20" align="absmiddle" alt="{BADGES[state][0]}"></a>')
+                      rows.append(f"{badge} {link(pr)}")
+                  lines.append("- " + "<br>\n  ".join(rows))
               return "\n".join(lines)
 
-          merged = search("is:merged")
-          opened = search("is:open")
-          block = (
-              f"✅ {len(merged)} merged · 🔄 {len(opened)} open\n\n"
-              f"### Merged\n\n{section(merged)}\n\n"
-              f"<details>\n<summary>Open pull requests ({len(opened)})</summary>\n\n"
-              f"{section(opened)}\n\n</details>"
-          )
+          def button(label, content):
+              # Same name on both: opening one closes the other
+              return (f'<details name="prs">\n<summary><kbd><b>&nbsp;{label}&nbsp;</b></kbd></summary>\n\n'
+                      f"{content}\n\n</details>")
+
+          os.makedirs("assets", exist_ok=True)
+          make_badges()
+          merged = search("merged")
+          opened = search("open")
+          block = "\n".join([
+              button(f"✅ {len(merged)} merged", "### Merged\n\n" + section(merged, "merged")),
+              button(f"🔄 {len(opened)} open", section(opened, "open")),
+          ])
 
           text = open("README.md", encoding="utf-8").read()
           text = re.sub(
@@ -75,4 +144,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git diff --quiet || (git commit -am "Update PR list" && git push)
+          git add README.md assets
+          git diff --cached --quiet || (git commit -m "Update PR list" && git push)
