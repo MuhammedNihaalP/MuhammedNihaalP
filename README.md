@@ -34,7 +34,6 @@ Now building a **Yt-dlp tab**: quality list with sizes, audio only, pause and re
 </table>
 </p>
 
-## My open source contributions
 
 <!-- PRS:START -->
 ✅ 3 merged · 🔄 8 open
