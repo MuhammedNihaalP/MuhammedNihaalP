@@ -1,0 +1,78 @@
+name: Update PR list
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rebuild the list
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > /tmp/update.py << 'EOF'
+          import json, re, subprocess
+
+          USER = "MuhammedNihaalP"
+          # Nicer names for projects (key in lowercase)
+          NAMES = {"photocraft": "PhotoCraft (Rust, egui)"}
+
+          def search(state):
+              q = f"author:{USER} type:pr is:public -user:{USER} {state}"
+              out = subprocess.check_output([
+                  "gh", "api", "-X", "GET", "search/issues",
+                  "-f", f"q={q}", "-f", "per_page=100"])
+              return json.loads(out)["items"]
+
+          def link(pr):
+              title = pr["title"].replace("[", "(").replace("]", ")")
+              return f"[{title}]({pr['html_url']})"
+
+          def section(prs):
+              groups = {}
+              for pr in prs:
+                  repo = pr["repository_url"].split("/repos/")[1]
+                  groups.setdefault(repo, []).append(pr)
+              lines = []
+              for repo, items in groups.items():
+                  short = repo.split("/")[1]
+                  name = NAMES.get(short.lower(), short)
+                  head = f"**[{name}](https://github.com/{repo})**"
+                  if len(items) == 1:
+                      lines.append(f"- {head}: {link(items[0])}")
+                  else:
+                      lines.append(f"- {head} ({len(items)} PRs)")
+                      lines += [f"  - {link(p)}" for p in items]
+              return "\n".join(lines)
+
+          merged = search("is:merged")
+          opened = search("is:open")
+          block = (
+              f"✅ {len(merged)} merged · 🔄 {len(opened)} open\n\n"
+              f"### Merged\n\n{section(merged)}\n\n"
+              f"<details>\n<summary>Open pull requests ({len(opened)})</summary>\n\n"
+              f"{section(opened)}\n\n</details>"
+          )
+
+          text = open("README.md", encoding="utf-8").read()
+          text = re.sub(
+              r"(<!-- PRS:START -->).*?(<!-- PRS:END -->)",
+              lambda m: f"{m[1]}\n{block}\n{m[2]}",
+              text, flags=re.S)
+          open("README.md", "w", encoding="utf-8").write(text)
+          EOF
+          python3 /tmp/update.py
+
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --quiet || (git commit -am "Update PR list" && git push)
