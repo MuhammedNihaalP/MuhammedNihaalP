@@ -13,7 +13,7 @@
 ### [PhotoCraft](https://github.com/storytold/photocraft)
 `Rust` `egui`
 
-My first merged PR: a **Share button** that exports your picture as a JPG and opens the system share window.
+My first merged PR: a **Share button** that exports your work as a JPG and opens the system share window.
 
 [See the PR →](https://github.com/storytold/photocraft/pull/17933)
 
