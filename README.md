@@ -6,6 +6,5 @@
 
 ## My open source contributions
 
-- **PhotoCraft** (Rust, egui): [Share: export as JPG and open the system share window](https://github.com/storytold/photocraft/pull/17933), merged
-
-<!-- Add each new merged PR as a new line above this one. -->
+<!-- PRS:START -->
+<!-- PRS:END -->
