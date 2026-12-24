@@ -24,7 +24,7 @@ My first merged PR: a **Share button** that exports your picture as a JPG and op
 `TypeScript`
 
 Two merged fixes so downloads **keep their progress**.
-and more
+and more ㅤㅤㅤㅤㅤㅤㅤㅤ
 
 [See the plan →](https://github.com/agalwood/Motrix/issues/2668)
 
