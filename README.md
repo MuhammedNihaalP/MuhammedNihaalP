@@ -1,7 +1,7 @@
 <h1 align="center">Hi, I'm Muhammed NihaalP 👋</h1>
 
 <p align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&pause=1200&center=true&width=600&lines=Started+with+a+Share+button+in+PhotoCraft;Then+fixed+lost+download+progress+in+Motrix;Now+re-designing+its+Yt-dlp+Integration;and+Yt-dlp+Performance+improvements" alt="Typing animation" />
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&pause=1200&center=true&width=600&lines=Started+with+a+Share+button+in+PhotoCraft;Then+fixed+lost+download+progress+in+Motrix;Now+re-designing+its+Yt-dlp+Integration;and+Yt-dlp+Performance+improvements;Motrix%3A+%2B335+%E2%88%9256%2C+12+files;PhotoCraft%3A+%2B427+%E2%88%9241%2C+18+files+%282+new%29" alt="Typing animation" />
 </p>
 
 <p align="center">I'm new to GitHub. Here's what I've built so far.</p>
