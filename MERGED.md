@@ -1,4 +1,4 @@
-[← Back to profile](https://github.com/MuhammedNihaalP)
+[🏠](https://github.com/MuhammedNihaalP)
 
 ### Merged
 
