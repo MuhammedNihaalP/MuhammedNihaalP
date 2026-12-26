@@ -132,26 +132,17 @@ jobs:
               new = [quote_plus(TYPED[repo]) for repo in sorted(TYPED)]
               return match[1] + ";".join(mine + new)
 
-          def button(icon, count, state):
-              """A button image that opens the PR list on GitHub (no triangle)."""
-              label = f"{icon} {count} {state}"
-              width = len(label) * 8 + 20
-              save_svg(f"button-{state}", width,
-                  f'<rect x=".5" y=".5" width="{width - 1}" height="19" rx="6" fill="#151b23" stroke="#3d444d"/>'
-                  f'<text x="{width / 2}" y="14" text-anchor="middle" fill="#fff" '
-                  f'font-family="ui-monospace,Consolas,monospace" font-size="12" font-weight="600">{label}</text>')
-              query = quote_plus(f"author:{USER} type:pr is:public -user:{USER} is:{state}")
-              return (f'<a href="https://github.com/search?q={query}&type=pullrequests">'
-                      f'<img src="assets/button-{state}.svg" height="20" alt="{count} {state}"></a>')
+          def button(label, content):
+              return (f'<details>\n<summary><kbd><b>&nbsp;{label}&nbsp;</b></kbd></summary>\n\n'
+                      f"{content}\n\n</details>")
 
           os.makedirs("assets", exist_ok=True)
           make_badges()
           merged = search("merged")
           opened = search("open")
-          section(merged, "merged")  # not shown, but fills the typing animation numbers
-          block = "\n<br><br>\n".join([
-              button("✅", len(merged), "merged"),
-              button("🔄", len(opened), "open"),
+          block = "\n".join([
+              button(f"✅ {len(merged)} merged", "### Merged\n\n" + section(merged, "merged")),
+              button(f"🔄 {len(opened)} open", section(opened, "open")),
           ])
 
           text = open("README.md", encoding="utf-8").read()
