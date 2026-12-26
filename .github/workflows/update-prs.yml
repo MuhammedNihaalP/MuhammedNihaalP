@@ -150,10 +150,10 @@ jobs:
           # One page per list, in the same style as the old dropdowns
           for state, prs in (("merged", merged), ("open", opened)):
               with open(f"{state.upper()}.md", "w", encoding="utf-8") as f:
-                  f.write(f"[← Back to profile](https://github.com/{USER})\n\n"
+                  f.write(f"[🏠](https://github.com/{USER})\n\n"
                           f"### {state.title()}\n\n{section(prs, state)}\n")
 
-          block = "\n<br><br>\n".join([
+          block = "&nbsp;&nbsp;\n".join([
               button("✅", len(merged), "merged"),
               button("🔄", len(opened), "open"),
           ])
