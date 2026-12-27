@@ -35,6 +35,6 @@ and more ㅤㅤㅤㅤㅤㅤㅤㅤ
 
 
 <!-- PRS:START -->
-<a href="https://github.com/MuhammedNihaalP/MuhammedNihaalP/blob/HEAD/MERGED.md"><img src="assets/button-merged.svg" height="20" alt="3 merged"></a>&nbsp;&nbsp;
-<a href="https://github.com/MuhammedNihaalP/MuhammedNihaalP/blob/HEAD/OPEN.md"><img src="assets/button-open.svg" height="20" alt="11 open"></a>
+<a href="https://github.com/MuhammedNihaalP/MuhammedNihaalP/blob/HEAD/MERGED.md"><img src="assets/button-merged-e16a3756.svg" height="20" alt="3 merged"></a>&nbsp;&nbsp;
+<a href="https://github.com/MuhammedNihaalP/MuhammedNihaalP/blob/HEAD/OPEN.md"><img src="assets/button-open-c22f43a3.svg" height="20" alt="11 open"></a>
 <!-- PRS:END -->
