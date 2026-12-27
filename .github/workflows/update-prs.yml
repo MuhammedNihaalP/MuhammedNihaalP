@@ -19,7 +19,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cat > /tmp/update.py << 'EOF'
-          import json, os, re, subprocess
+          import glob, hashlib, json, os, re, subprocess
           from urllib.parse import quote_plus, unquote_plus
 
           USER = "MuhammedNihaalP"
@@ -50,6 +50,12 @@ jobs:
           def save_svg(name, width, body):
               with open(f"assets/{name}.svg", "w", encoding="utf-8") as f:
                   f.write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="20">{body}</svg>\n')
+
+          def save_fresh_svg(name, width, body):
+              """New picture = new file name, so an old saved copy is never shown."""
+              tag = hashlib.sha1(f"{width}{body}".encode()).hexdigest()[:8]
+              save_svg(f"{name}-{tag}", width, body)
+              return f"assets/{name}-{tag}.svg"
 
           def make_badges():
               for state, (label, width, color, icon) in BADGES.items():
@@ -94,10 +100,10 @@ jobs:
               width = round(len(text) * 7.2)
               spans = " ".join(f'<tspan fill="{color}">{t}</tspan>' for t, color in parts)
               name = "stats-" + repo.replace("/", "-").lower()
-              save_svg(name, width,
+              src = save_fresh_svg(name, width,
                   f'<text x="0" y="14" textLength="{width}" font-family="ui-monospace,Consolas,monospace" '
                   f'font-size="12" font-weight="600">{spans}</text>')
-              return f'<img src="assets/{name}.svg" height="20" align="absmiddle" alt="{text}">'
+              return f'<img src="{src}" height="20" align="absmiddle" alt="{text}">'
 
           def link(pr):
               title = pr["title"].replace("[", "(").replace("]", ")").replace("<", "&lt;")
@@ -136,14 +142,17 @@ jobs:
               """A button image that opens the list page (no triangle)."""
               label = f"{icon} {count} {state}"
               width = len(label) * 8 + 20
-              save_svg(f"button-{state}", width,
+              src = save_fresh_svg(f"button-{state}", width,
                   f'<rect x=".5" y=".5" width="{width - 1}" height="19" rx="6" fill="#151b23" stroke="#3d444d"/>'
                   f'<text x="{width / 2}" y="14" text-anchor="middle" fill="#fff" '
                   f'font-family="ui-monospace,Consolas,monospace" font-size="12" font-weight="600">{label}</text>')
               return (f'<a href="https://github.com/{USER}/{USER}/blob/HEAD/{state.upper()}.md">'
-                      f'<img src="assets/button-{state}.svg" height="20" alt="{count} {state}"></a>')
+                      f'<img src="{src}" height="20" alt="{count} {state}"></a>')
 
           os.makedirs("assets", exist_ok=True)
+          # Remove the last run's number images
+          for old in glob.glob("assets/button-*.svg") + glob.glob("assets/stats-*.svg"):
+              os.remove(old)
           make_badges()
           merged = search("merged")
           opened = search("open")
