@@ -1,7 +1,7 @@
 <h1 align="center">Hi, I'm Muhammed NihaalP 👋</h1>
 
 <p align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&pause=1200&center=true&width=600&lines=Started+with+a+Share+button+in+PhotoCraft;Then+fixed+lost+download+progress+in+Motrix;Now+re-designing+its+Yt-dlp+Integration;and+Yt-dlp+Performance+improvements;Motrix%3A+%2B335+%E2%88%9256%2C+12+files;PhotoCraft%3A+%2B427+%E2%88%9241%2C+18+files+%282+new%29" alt="Typing animation" />
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&pause=1200&center=true&width=600&lines=Started+with+a+Share+button+in+PhotoCraft;Then+fixed+lost+download+progress+in+Motrix;Now+re-designing+its+Yt-dlp+Integration;and+Yt-dlp+Performance+improvements;Motrix%3A+%2B1%2C537+%E2%88%92111%2C+42+files+%281+new%29;PhotoCraft%3A+%2B427+%E2%88%9241%2C+18+files+%282+new%29" alt="Typing animation" />
 </p>
 
 <p align="center">I'm new to GitHub. Here's what I've built so far.</p>
@@ -35,6 +35,6 @@ and more ㅤㅤㅤㅤㅤㅤㅤㅤ
 
 
 <!-- PRS:START -->
-<a href="https://github.com/MuhammedNihaalP/MuhammedNihaalP/blob/HEAD/MERGED.md"><img src="assets/button-merged-e16a3756.svg" height="20" alt="3 merged"></a>&nbsp;&nbsp;
-<a href="https://github.com/MuhammedNihaalP/MuhammedNihaalP/blob/HEAD/OPEN.md"><img src="assets/button-open-c22f43a3.svg" height="20" alt="11 open"></a>
+<a href="https://github.com/MuhammedNihaalP/MuhammedNihaalP/blob/HEAD/MERGED.md"><img src="assets/button-merged-32455553.svg" height="20" alt="7 merged"></a>&nbsp;&nbsp;
+<a href="https://github.com/MuhammedNihaalP/MuhammedNihaalP/blob/HEAD/OPEN.md"><img src="assets/button-open-0c40b507.svg" height="20" alt="7 open"></a>
 <!-- PRS:END -->
